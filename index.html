@@ -89,6 +89,11 @@ sup{font-size:.7em}
 .try .t{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:8px}
 .try p{margin-top:8px;color:var(--muted)}
 .warnt{color:var(--warn)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.res:first-of-type{border-top:0}
+.res .mark{font-family:var(--display);font-weight:700;font-size:1.1rem;width:1.6rem;height:1.6rem;border-radius:99px;display:grid;place-items:center}
+.res.ok .mark{background:var(--good-soft);color:var(--good)}
+.res.no .mark{background:var(--warn-soft);color:var(--warn)}
 </style>
 
 <div class="wrap" id="app" aria-live="polite"></div>
@@ -600,13 +605,13 @@ function finish(){
 }
 
 function diagResult(right){
-  const t=topic(quiz.topic),pass=right>=PASS,id=quiz.topic;quiz=null;
+  const t=topic(quiz.topic),pass=right>=PASS,id=quiz.topic,list=answerList(quiz.items,quiz.ans);quiz=null;
   app.innerHTML=`<div class="stack">
    <div class="stack" style="gap:8px"><span class="eyebrow">${t.name} · Check-up</span><h2><span class="big">${right}/${N}</span></h2></div>
    <div class="panel stack">${pass?`<p><b>Topic cleared.</b> You know this one. Move on to the next topic, or review the lesson if you want a refresher.</p>`
-     :`<p><b>Not cleared yet.</b> You need ${PASS} of ${N}. Read the lesson for this topic, then try a new set of questions. You'll see which ones you missed after each new set.</p>`}
+     :`<p><b>Not cleared yet.</b> You need ${PASS} of ${N}. Read the lesson for this topic, then try a new set of questions. The lesson explains the ones you missed.</p>`}
     <div class="row">${pass?`<button class="btn primary" id="home">Back to topics</button><button class="btn" id="les">Review lesson</button>`
-     :`<button class="btn primary" id="les">Open lesson</button><button class="btn" id="home">Back to topics</button>`}</div></div></div>`;
+     :`<button class="btn primary" id="les">Open lesson</button><button class="btn" id="home">Back to topics</button>`}</div></div>${list}</div>`;
   document.getElementById("les").onclick=()=>lesson(id);
   document.getElementById("home").onclick=home;toTop();
 }
@@ -629,7 +634,7 @@ function missLine(it,a){
     const g=grade(it,a);let note="";
     if(g.valOk&&!g.sfOk) note=`Right value, but it needs ${it.sf} sig figs.`;
     else if(g.valOk&&g.sfOk&&!g.uOk) note="Right number, wrong unit.";
-    return `You answered: ${a.v} ${a.u}<br>Correct: <b>${fmt(it)} ${it.u}</b>${note?`<br><span class="warnt">${note}</span>`:""}`;
+    return `You answered: ${a?a.v+' '+a.u:'(no answer)'}<br>Correct: <b>${fmt(it)} ${it.u}</b>${note?`<br><span class="warnt">${note}</span>`:""}`;
   }
   return `You chose: ${it.opts[a]}<br>Correct: <b>${it.opts[it.correct]}</b>`;
 }
@@ -638,16 +643,22 @@ function fmt(it){ // show the answer with its intended sig figs
   return Number(v).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 }
 
+function yourAns(it,a){
+  if(it.type==="num") return a?`${a.v} ${a.u}`:"(no answer)";
+  return a==null?"(no answer)":it.opts[a];
+}
+function answerList(items,ans){
+  return `<div class="panel stack"><h3>Your answers</h3>${items.map((it,k)=>{const a=ans[k],ok=grade(it,a).ok;
+    return ok?`<div class="res ok"><span class="mark" aria-label="Correct">✓</span><div class="stack" style="gap:4px;min-width:0"><p>${it.t?`<span class="muted">(Data table question)</span> `:""}${it.q}</p><p class="ans">Your answer: <b>${yourAns(it,a)}</b></p></div></div>`
+      :`<div class="res no"><span class="mark" aria-label="Incorrect">✗</span><div class="stack" style="gap:6px;min-width:0">${it.t?table(it.t):""}<p>${it.q}</p>${it.g?graph(it.g):""}<p class="ans">${missLine(it,a)}</p>${it.why?`<p class="ans muted">${it.why}</p>`:""}</div></div>`;}).join("")}</div>`;
+}
+
 function review(right){
   const t=topic(quiz.topic),id=quiz.topic,pass=right>=PASS;
-  const missed=quiz.items.map((it,k)=>({it,a:quiz.ans[k]})).filter(x=>!grade(x.it,x.a).ok);
   app.innerHTML=`<div class="stack">
    <div class="stack" style="gap:8px"><span class="eyebrow">${t.name} · New questions</span><h2><span class="big">${right}/${N}</span></h2>
-    <p>${pass?`<b>Topic cleared.</b>`:`You need ${PASS} of ${N} to clear this topic. Look over what you missed, then try another set.`}</p></div>
-   ${missed.length?`<div class="panel stack"><h3>What to look at again</h3>${missed.map(({it,a})=>`<div class="miss">
-      ${it.t?table(it.t):""}
-      <p>${it.q}</p>${it.g?graph(it.g):""}<p class="ans">${missLine(it,a)}</p><p class="ans muted">${it.why}</p></div>`).join("")}</div>`
-     :`<div class="panel"><p><b>All ${N} right.</b></p></div>`}
+    <p>${pass?`<b>Topic cleared.</b>`:`You need ${PASS} of ${N} to clear this topic. Look over the ones marked ✗, then try another set.`}</p></div>
+   ${answerList(quiz.items,quiz.ans)}
    <div class="row">${pass?`<button class="btn primary" id="home">Back to topics</button><button class="btn" id="again">More practice</button>`
      :`<button class="btn primary" id="again">Try another set</button><button class="btn" id="les">Reread the lesson</button><button class="btn" id="home">Back to topics</button>`}</div>
   </div>`;
