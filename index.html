@@ -1,0 +1,661 @@
+<title>Midterm Check-Up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column on graph paper; one view at a time (home, quiz, scores, lesson, review). */
+:root{
+  --bg:#F4F6FA; --grid:#E3E8F1; --surface:#FFFFFF; --ink:#14213D; --muted:#56607A;
+  --line:#D5DBE7; --accent:#1D4ED8; --accent-ink:#FFFFFF; --gold:#B7860B; --gold-soft:#FBF1D6;
+  --good:#17703F; --good-soft:#E2F4EA; --warn:#A6461A; --warn-soft:#FBE7DC; --sel:#E6EDFF;
+  --display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1320; --grid:#172036; --surface:#151E31; --ink:#E7ECF5; --muted:#9BA6BD;
+  --line:#28344F; --accent:#7EA1FF; --accent-ink:#0D1320; --gold:#F0BC3E; --gold-soft:#2E2613;
+  --good:#5CCB92; --good-soft:#143224; --warn:#F2A06B; --warn-soft:#3A2216; --sel:#1F2D52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1320; --grid:#172036; --surface:#151E31; --ink:#E7ECF5; --muted:#9BA6BD;
+  --line:#28344F; --accent:#7EA1FF; --accent-ink:#0D1320; --gold:#F0BC3E; --gold-soft:#2E2613;
+  --good:#5CCB92; --good-soft:#143224; --warn:#F2A06B; --warn-soft:#3A2216; --sel:#1F2D52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:720px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,6vw,2.6rem)} h2{font-size:1.5rem} h3{font-size:1.15rem}
+p{margin:0}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{border-top:3px solid var(--gold);padding-top:10px}
+.step b{display:block;font-family:var(--display);font-size:1.05rem}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.qmeta{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.qtext{font-size:1.15rem;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 14px}
+.opt .l{font-family:var(--display);font-weight:700;color:var(--muted);min-width:1.2em}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--sel)}
+.opt[aria-pressed="true"] .l{color:var(--accent)}
+.graph{display:block;margin:4px auto;max-width:100%;height:auto}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sec .name{font-weight:600}
+.sec .nums{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sec .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.big{font-family:var(--display);font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin-bottom:8px}
+.card p+p,.card p+ul,.card ul+p{margin-top:10px}
+.card ul{margin:8px 0 0;padding-left:20px}
+.ex{margin-top:12px;background:var(--gold-soft);border-radius:8px;padding:12px 14px}
+.ex .t{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px}
+.miss{border-left:3px solid var(--warn);padding:4px 0 4px 14px}
+.miss .ans{margin-top:6px;font-size:.92rem}
+sup{font-size:.7em}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+.chip{background:var(--line);color:var(--muted)}
+.btn.small{padding:6px 12px;font-size:.88rem;font-weight:500}
+.numrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:480px){.numrow{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.fld input,.fld select{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.fld input:focus-visible,.fld select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.dt{display:flex;flex-direction:column;gap:8px}
+.tw{overflow-x:auto}
+.tw table{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums;min-width:100%}
+.tw th,.tw td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+.tw th{background:var(--sel);font-weight:600;font-size:.85rem}
+.try{margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:10px 14px}
+.try summary{cursor:pointer}
+.try .t{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:8px}
+.try p{margin-top:8px;color:var(--muted)}
+.warnt{color:var(--warn)}
+</style>
+
+<div class="wrap" id="app" aria-live="polite"></div>
+
+<script>
+/* ---------- content: in multiple choice, the correct answer is listed first and shuffled at runtime ---------- */
+const TABLES={
+ para:{intro:"Students dropped paper parachutes from a height of 2.0 m. Each parachute carried the same 50 g of washers. Only the canopy area changed.",
+  head:["Canopy area (cm²)","Fall time (s)"],rows:[["100","1.1"],["200","1.6"],["400","2.3"],["800","3.2"]]},
+ vans:{intro:"A delivery company is choosing a new van. The table shows estimates for each van.",
+  head:["Van","Price","Fuel or charging per year","CO₂ from the van per year","Range on a full tank or charge","Time to refuel or recharge"],
+  rows:[["Gas","$40,000","$6,000","9 tons","600 km","5 min"],["Electric","$55,000","$1,500","0 tons","250 km","8 hours"],["Hybrid","$47,000","$3,500","5 tons","800 km","5 min"]]},
+ cart:{intro:"Students pulled the same 2.0 kg cart with different net forces and measured its acceleration.",
+  head:["Net force (N)","Acceleration (m/s²)"],rows:[["2.0","1.0"],["4.0","2.0"],["6.0","3.0"],["8.0","4.0"]]},
+ stairs:{intro:"Four students climbed the same staircase, which is 4.0 m tall. The coach recorded each student's weight and time.",
+  head:["Student","Weight (N)","Time (s)"],rows:[["Andrés","500","5.0"],["Ben","600","8.0"],["Carlos","450","4.0"],["Diego","700","7.0"]]},
+ pump:{intro:"A farmer in Kansas needs a new irrigation pump. She only waters her crops during the day.",
+  head:["Pump","Works at night?","CO₂ per year","Cost to install","Fuel per year","Repairs per year"],
+  rows:[["Diesel","Yes","18 tons","$8,000","$5,000","$900"],["Solar","No","Almost none","$22,000","$0","$200"],["Wind","Only when windy","Almost none","$30,000","$0","$600"]]},
+ toycar:{intro:"A student recorded the position of a toy car every second.",
+  head:["Time (s)","Position (m)"],rows:[["0.0","0.0"],["1.0","3.0"],["2.0","6.0"],["3.0","6.0"],["4.0","6.0"],["5.0","11.0"]]}
+};
+
+const TOPICS=[
+{id:"inq",name:"Scientific Inquiry & Graphing",
+ lesson:[
+  {h:"Variables and fair tests",b:`<p>An experiment changes one thing on purpose and watches what happens.</p><ul><li><b>Independent variable:</b> what you change on purpose.</li><li><b>Dependent variable:</b> what you measure.</li><li><b>Constants:</b> everything you keep the same.</li><li><b>Control group:</b> the group that gets no treatment, so you have something to compare to.</li></ul><p>Change only one variable at a time. Then any change in the results can be traced back to it.</p>`,
+   ex:`You test whether fertilizer amount affects plant height. Fertilizer amount is independent. Plant height is dependent. Plant type, pot size, water, and light are constants. Plants with no fertilizer are the control group.`,
+   try:["A student tests whether the temperature of a tennis ball affects how high it bounces. What is the dependent variable?","How high the ball bounces. That's what gets measured."]},
+  {h:"Hypotheses",b:`<p>A hypothesis is a testable prediction, often written as "If ___, then ___." It has to be something you could measure. Words like "best," "nicer," or "should" are opinions and can't be tested.</p><p>If your data don't support your hypothesis, you don't change the data. You report what happened and revise the hypothesis.</p>`,
+   try:["Is this testable? \"Dogs are better pets than cats.\"","No. \"Better\" is an opinion. A testable version: \"If dogs and cats are timed, then dogs will learn a new trick faster.\""]},
+  {h:"Observations and inferences",b:`<p>An <b>observation</b> is something you notice directly with your senses or tools. An <b>inference</b> is an explanation you build from observations.</p><p>Observations can be <b>quantitative</b> (a number and a unit) or <b>qualitative</b> (a description).</p>`,
+   ex:`"The ice cube is 3 cm wide" is a quantitative observation. "The ice cube is cloudy" is qualitative. "Someone left the freezer open" is an inference.`},
+  {h:"Laws, theories, and reliable results",b:`<p>A <b>scientific law</b> describes what always happens, often with math, but doesn't explain why. A <b>theory</b> explains why, and it's backed by many investigations. Theories don't "graduate" into laws. They're different kinds of ideas. Both can change if strong new evidence appears.</p><p>Results are more reliable when you repeat trials, use a large sample, and keep constants the same. If trials disagree, look for something that isn't being kept the same.</p>`},
+  {h:"Choosing and reading graphs",b:`<ul><li><b>Line graph:</b> how something changes over time or as another number changes.</li><li><b>Bar graph:</b> comparing separate groups or categories.</li><li><b>Pie chart:</b> parts of a whole (percents).</li></ul><p>The independent variable goes on the x-axis and the dependent variable on the y-axis. Every graph needs a title and labeled axes with units.</p><p>If both variables go up together, the relationship is <b>positive</b>. If one goes up while the other goes down, it's <b>negative</b>.</p>`,
+   try:["As temperature goes up, the number of hot chocolates sold goes down. What kind of relationship is this?","Negative. One goes up while the other goes down."]}
+ ],
+ diag:[
+  {q:"Students test whether water temperature affects how long it takes sugar to dissolve. What is the dependent variable?",a:["The time for the sugar to dissolve","The water temperature","The amount of sugar","The size of the cup"]},
+  {q:"Which statement is an inference?",a:["The dog is happy.","The dog weighs 12 kg.","The dog is barking.","The dog has brown fur."]},
+  {q:"Which graph is best for comparing the average heights of four tree species?",a:["Bar graph","Line graph","Pie chart","Scatter plot with no labels"]},
+  {q:"Why do scientists change only one variable at a time?",a:["So any change in the results can be traced to that variable","So the experiment finishes faster","So the hypothesis will be proven correct","So fewer trials are needed"]},
+  {q:"A graph shows that as hours of exercise per week increase, resting heart rate decreases. What kind of relationship is this?",a:["Negative","Positive","No relationship","Constant"]},
+  {q:"A company tests a new plant food on 30 tomato plants. Which group is the control group?",a:["Plants that get no plant food","Plants that get the most plant food","The 10 tallest plants","Plants that get double the water"]},
+  {q:"Your data do not support your hypothesis. What should you do?",a:["Report the results and revise the hypothesis","Change the data so it matches","Leave that experiment out of your report","Repeat it until a trial supports the hypothesis"]},
+  {q:"Why should a graph have a title and labeled axes with units?",a:["So readers know what was measured and in what units","So the graph takes up more space","So the data points line up","So the graph shows a positive relationship"]}
+ ],
+ pool:[
+  {q:"A student tests whether the color of light affects how tall bean plants grow. What is the independent variable?",a:["The color of light","The height of the plants","The type of bean","The amount of water"],why:"The color of light is what the student changes on purpose. Plant height is what gets measured."},
+  {q:"Which statement is quantitative?",a:["The rock is 15.2 cm long.","The solution turned cloudy.","The flower smells sweet.","The metal feels cold."],why:"Quantitative observations include a number with a unit."},
+  {q:"You test how the angle of a ramp affects a marble's speed. Which should be a constant?",a:["The marble you use","The ramp angle","The marble's speed","The time you record"],why:"Using the same marble every time keeps the test fair. The angle is what you change, and speed is what you measure."},
+  {q:"Which is a testable hypothesis?",a:["If a paper towel is thicker, then it will absorb more water.","Blue paper towels look nicer than white ones.","Paper towels are the best kitchen tool.","Everyone should buy recycled paper towels."],why:"You can measure how much water is absorbed. \"Nicer,\" \"best,\" and \"should\" are opinions."},
+  {q:"A scientific theory is different from a hypothesis because a theory",a:["is supported by evidence from many investigations","is just an educated guess","describes what happens without explaining why","comes before an experiment is done"],why:"A theory explains something and has been tested and supported many times. A hypothesis is a prediction you haven't tested yet."},
+  {q:"A student records the temperature of a room every hour for a day. Which graph fits the data best?",a:["Line graph","Bar graph","Pie chart","Pictograph"],why:"Line graphs show how something changes over time."},
+  {q:"You find your bike tire flat. Which is an observation?",a:["There is a nail stuck in the tire.","Someone put the nail there on purpose.","The tire went flat on the ride home.","Your brother borrowed the bike."],why:"You can see the nail. The others are explanations you would have to infer."},
+  {q:"A group gets very different results each time they repeat their experiment. What should they do?",a:["Look for a variable that isn't being kept the same, then run more trials","Keep only the trial that matches their hypothesis","Change their hypothesis to match one trial","Stop collecting data"],why:"Results that don't agree usually mean something isn't constant. Fix it and repeat."},
+  {q:"Which statement is qualitative?",a:["The leaf is bright green.","The leaf is 6 cm long.","The leaf has a mass of 2 g.","The tree has 340 leaves."],why:"Qualitative observations describe without numbers."},
+  {q:"The sidewalk is wet when you leave for school. Which is an inference?",a:["It rained during the night.","The sidewalk is wet.","The sidewalk looks darker than usual.","There are puddles near the curb."],why:"Rain is an explanation. The other three are things you can see."},
+  {q:"A student asks, \"Does the amount of salt in water affect its boiling temperature?\" What is the dependent variable?",a:["The boiling temperature","The amount of salt","The size of the pot","The type of stove"],why:"Boiling temperature is what gets measured. Salt is what's changed."},
+  {q:"Which is written as a testable hypothesis?",a:["If the string is longer, then the pendulum will take more time per swing.","Pendulums are interesting to watch.","Pendulum clocks are better than digital clocks.","Every classroom should have a pendulum."],why:"It names what changes and what will be measured."},
+  {q:"As the temperature outside rises, a shop sells more ice cream. What kind of relationship is this?",a:["Positive","Negative","No relationship","Inverse"],why:"Both go up together."},
+  {q:"Which statement about scientific theories is true?",a:["They can change if strong new evidence is found.","They become laws after enough testing.","They are guesses that haven't been tested.","They are opinions scientists agree on."],why:"Theories are well supported but can be revised. They don't turn into laws."},
+  {q:"Which graph best shows what percent of a school's electricity comes from each source?",a:["Pie chart","Line graph","Scatter plot","Pictograph"],why:"Percents that add up to a whole fit a pie chart."},
+  {q:"Why is it better to test a new plant food on 20 plants instead of 1?",a:["One unusual plant won't throw off the results.","It makes the plants grow faster.","It means no constants are needed.","It proves the hypothesis is correct."],why:"A bigger sample makes results more reliable."}
+ ]},
+{id:"mea",name:"Measurement & Significant Figures",
+ lesson:[
+  {h:"Units and tools",b:`<p>SI units: <b>meter</b> (length), <b>kilogram</b> (mass), <b>second</b> (time), <b>kelvin</b> (temperature). Volume is in liters or mL (1 mL = 1 cm³).</p><p><b>Mass</b> is the amount of matter and stays the same everywhere. <b>Weight</b> is the pull of gravity on that mass, so it's a force measured in <b>newtons</b> and changes on the Moon.</p><ul><li>Balance: mass</li><li>Graduated cylinder: liquid volume. Read the bottom of the meniscus (the curved surface) at eye level.</li><li>Meter stick or ruler: length</li><li>Thermometer: temperature</li><li>Spring scale: weight (force)</li></ul>`},
+  {h:"Metric conversions",b:`<p>kilo = 1,000 &nbsp;·&nbsp; base unit = 1 &nbsp;·&nbsp; centi = 1/100 &nbsp;·&nbsp; milli = 1/1,000</p><p>Changing to a smaller unit, the number gets bigger (multiply). Changing to a bigger unit, the number gets smaller (divide).</p>`,
+   ex:`3.2 m to cm: centimeters are smaller, so multiply by 100. 3.2 m = 320 cm.<br>450 g to kg: kilograms are bigger, so divide by 1,000. 450 g = 0.45 kg.`,
+   try:["Convert 2.4 km to meters.","2,400 m. Meters are smaller, so multiply by 1,000."]},
+  {h:"Density",b:`<p>Density = mass ÷ volume, in g/mL or g/cm³. Rearranged: mass = density × volume, and volume = mass ÷ density.</p><p>Water's density is 1.0 g/mL. Objects less dense than water float, and denser ones sink.</p>`,
+   ex:`A 24 g stone takes up 8.0 mL. Density = 24 ÷ 8.0 = 3.0 g/mL, so it sinks.`},
+  {h:"Counting significant figures",b:`<ul><li>Nonzero digits always count.</li><li>Zeros between nonzero digits count: 305 has 3.</li><li>Leading zeros never count: 0.0042 has 2.</li><li>Trailing zeros count only if there's a decimal point: 2.50 has 3, but 250 has 2.</li></ul>`,
+   try:["How many sig figs in 0.06070?","4. The leading zeros don't count. The 6, the zero between, the 7, and the trailing zero after the decimal do."]},
+  {h:"Sig figs in calculations",b:`<p><b>Multiplying or dividing:</b> round to the fewest sig figs in the numbers you used.</p><p><b>Adding or subtracting:</b> round to the fewest decimal places.</p><p>When rounding, look at the next digit. 5 or more rounds up. If rounding a big number leaves empty places, fill them with zeros (4,056 to 2 sig figs is 4,100).</p>`,
+   ex:`1.2 × 3.456 = 4.1472 → 4.1 (1.2 has 2 sig figs).<br>5.3 + 2.11 = 7.41 → 7.4 (5.3 has one decimal place).`},
+  {h:"Scientific notation",b:`<p>Write one nonzero digit before the decimal, times a power of 10. Big numbers get a positive exponent. Small numbers (less than 1) get a negative exponent. The exponent tells how many places the decimal moved.</p>`,
+   ex:`52,000 = 5.2 × 10<sup>4</sup> &nbsp;·&nbsp; 0.0031 = 3.1 × 10<sup>–3</sup> &nbsp;·&nbsp; 7.05 × 10<sup>2</sup> = 705`,
+   try:["Write 0.000902 in scientific notation.","9.02 × 10<sup>–4</sup>. The decimal moves 4 places right."]}
+ ],
+ diag:[
+  {q:"How many significant figures are in 20.40 g?",a:["4","3","2","5"]},
+  {q:"Convert 3.5 L to mL.",a:["3,500 mL","350 mL","35 mL","0.0035 mL"]},
+  {q:"An object has a mass of 30 g and a volume of 10 mL. What is its density?",a:["3 g/mL","300 g/mL","0.33 g/mL","40 g/mL"]},
+  {q:"Which shows 82,000,000 in scientific notation?",a:["8.2 × 10<sup>7</sup>","82 × 10<sup>6</sup>","8.2 × 10<sup>6</sup>","8.2 × 10<sup>–7</sup>"]},
+  {q:"Which tool measures the volume of a liquid most precisely?",a:["Graduated cylinder","Beaker","Triple beam balance","Meter stick"]},
+  {q:"Convert 0.75 kg to grams.",a:["750 g","75 g","7,500 g","0.00075 g"]},
+  {q:"How many significant figures are in 1,005 m?",a:["4","2","3","1"]},
+  {q:"Which shows 0.00048 in scientific notation?",a:["4.8 × 10<sup>–4</sup>","4.8 × 10<sup>4</sup>","48 × 10<sup>–5</sup>","4.8 × 10<sup>–3</sup>"]}
+ ],
+ pool:[
+  {q:"How many significant figures are in 0.0300?",a:["3","1","4","5"],why:"The leading zeros don't count. The 3 and both trailing zeros after the decimal do."},
+  {q:"Convert 250 cm to meters.",a:["2.5 m","25 m","0.25 m","2,500 m"],why:"There are 100 cm in a meter, so divide by 100."},
+  {q:"Which shows 6.0 × 10<sup>–3</sup> in standard notation?",a:["0.0060","0.060","6,000","0.00060"],why:"A –3 exponent means move the decimal 3 places left."},
+  {q:"2.31 × 4.0 = 9.24 on a calculator. What is the answer with correct sig figs?",a:["9.2","9.24","9","9.240"],why:"4.0 has 2 sig figs, so the answer gets 2."},
+  {q:"14.2 + 3.11 = 17.31 on a calculator. What is the answer with correct sig figs?",a:["17.3","17.31","17","17.310"],why:"For adding, use the fewest decimal places. 14.2 has one."},
+  {q:"A block has a mass of 48 g and a density of 4.0 g/cm³. What is its volume?",a:["12 cm³","192 cm³","52 cm³","0.083 cm³"],why:"Volume = mass ÷ density = 48 ÷ 4.0 = 12 cm³."},
+  {q:"Round 4,056 to two significant figures.",a:["4,100","4,000","4,060","41"],why:"Keep 4 and 0. The next digit is 5, so round up to 4,100. The zeros hold the place value."},
+  {q:"How should you read the volume in a graduated cylinder?",a:["At eye level, from the bottom of the meniscus","From above, at the top of the meniscus","At eye level, from the top of the meniscus","From below, at the edge of the glass"],why:"The bottom of the curve at eye level gives the accurate reading."},
+  {q:"Which unit best fits the mass of a paper clip?",a:["Gram","Kilogram","Liter","Newton"],why:"A paper clip is about 1 g. Liters measure volume and newtons measure force."},
+  {q:"Convert 12.5 mm to cm.",a:["1.25 cm","125 cm","0.125 cm","12.5 cm"],why:"There are 10 mm in a cm, so divide by 10."},
+  {q:"Which shows 3.2 × 10<sup>5</sup> in standard notation?",a:["320,000","32,000","3,200,000","0.000032"],why:"A +5 exponent means move the decimal 5 places right."},
+  {q:"How many significant figures are in 5.00 × 10<sup>3</sup>?",a:["3","1","4","6"],why:"Only the 5.00 part counts. The power of ten doesn't add sig figs."},
+  {q:"9.6 ÷ 3.20 = 3 on a calculator. What is the answer with correct sig figs?",a:["3.0","3","3.00","3.000"],why:"9.6 has 2 sig figs, so the answer needs 2: 3.0."},
+  {q:"100.5 – 0.27 = 100.23 on a calculator. What is the answer with correct sig figs?",a:["100.2","100.23","100","100.230"],why:"For subtracting, use the fewest decimal places. 100.5 has one."},
+  {q:"A wooden block has a density of 0.60 g/cm³. What happens when you put it in water?",a:["It floats.","It sinks.","It sinks halfway, then stops at the bottom.","Its density changes to match the water."],why:"It's less dense than water (1.0 g/mL), so it floats."},
+  {q:"Which length is the greatest?",a:["1 km","1,000 cm","10,000 mm","100 m"],why:"1 km = 1,000 m. 1,000 cm = 10 m, 10,000 mm = 10 m, and 100 m is 100 m."}
+ ]},
+{id:"mot",name:"Motion & Motion Graphs",
+ lesson:[
+  {h:"Distance and displacement",b:`<p><b>Distance</b> is the total length of the path. <b>Displacement</b> is how far you end up from where you started, plus the direction. If you end where you started, displacement is zero.</p>`,
+   ex:`Walk 5 m east, then 2 m west. Distance = 7 m. Displacement = 3 m east.`},
+  {h:"Speed and velocity",b:`<p><b>Speed</b> is how fast: speed = distance ÷ time. <b>Velocity</b> is speed with a direction, like 20 m/s north. Two cars at the same speed going opposite ways have different velocities.</p><p>Average speed uses total distance ÷ total time, including stops. A speedometer shows instantaneous speed, the speed at that moment.</p><p>Rearranged: distance = speed × time, and time = distance ÷ speed.</p>`,
+   ex:`You bike 12 km in 1.0 h, rest 0.5 h, then bike 6 km in 0.5 h. Average speed = 18 km ÷ 2.0 h = 9.0 km/h.`,
+   try:["A dog runs at 6.0 m/s for 4.0 s. How far does it go?","24 m. distance = speed × time = 6.0 × 4.0."]},
+  {h:"Acceleration",b:`<p>Acceleration is any change in velocity: speeding up, slowing down, or changing direction. Something turning at a steady speed is still accelerating. Constant velocity means zero acceleration.</p><p>a = (final velocity – initial velocity) ÷ time, in m/s². A negative answer means slowing down.</p>`,
+   ex:`A skater goes from 1.0 m/s to 7.0 m/s in 3.0 s. a = (7.0 – 1.0) ÷ 3.0 = 2.0 m/s².`},
+  {h:"Position-time graphs",b:`<p>On a position-time (or distance-time) graph, the <b>slope is the speed</b>.</p><ul><li>Flat line: stopped</li><li>Straight rising line: constant speed</li><li>Steeper line: faster</li></ul>`,
+   ex:`A line from 0 m to 12 m over 6 s has a slope of 12 ÷ 6 = 2 m/s.`},
+  {h:"Speed-time graphs: check the y-axis first",b:`<p>On a speed-time graph, the <b>slope is the acceleration</b>.</p><ul><li>Flat line: constant speed (not stopped, unless it's on zero)</li><li>Rising line: speeding up</li><li>Falling line: slowing down</li></ul><p>The two kinds of graphs can look identical. Always read the y-axis label before you decide what a line means.</p>`,
+   try:["A flat line at 8 on a speed-time graph. Is the object stopped?","No. It's moving at a constant 8 m/s. It would be stopped only on a position-time graph, or if the line were at 0."]}
+ ],
+ diag:[
+  {q:"A runner completes one 400 m lap and finishes exactly where she started. What is her displacement?",a:["0 m","400 m","200 m","800 m"]},
+  {q:"A car travels 150 km in 3 hours. What is its average speed?",a:["50 km/h","450 km/h","0.02 km/h","153 km/h"]},
+  {q:"A bike speeds up from 2 m/s to 8 m/s in 3 s. What is its acceleration?",a:["2 m/s²","3.3 m/s²","6 m/s²","18 m/s²"]},
+  {q:"What does this graph show?",g:{ylabel:"Speed (m/s)",xmax:6,xstep:1,ymax:10,ystep:2,pts:[[0,6],[6,6]]},a:["The object moves at a constant 6 m/s.","The object is stopped.","The object is speeding up.","The object is slowing down."]},
+  {q:"Which of these has a changing velocity?",a:["A satellite circling Earth at a steady speed","A book resting on a desk","A train moving straight at a constant 80 km/h","A parked car"]},
+  {q:"Two cars both travel at 60 km/h. One goes north and the other goes south. Which is true?",a:["They have the same speed but different velocities.","They have the same velocity but different speeds.","They have the same speed and velocity.","They have different speeds and velocities."]},
+  {q:"What does this graph show?",g:{ylabel:"Position (m)",xmax:6,xstep:1,ymax:12,ystep:2,pts:[[0,0],[6,12]]},a:["The object moves at a constant speed.","The object is speeding up.","The object is stopped.","The object is slowing down."]},
+  {q:"You bike 12 km in 0.5 h, rest for 0.5 h, then bike 12 km in 1 h. What is your average speed for the whole trip?",a:["12 km/h","16 km/h","24 km/h","18 km/h"]}
+ ],
+ pool:[
+  {q:"A person walks at 1.5 m/s for 40 s. How far does she walk?",a:["60 m","26.7 m","41.5 m","0.0375 m"],why:"distance = speed × time = 1.5 × 40 = 60 m."},
+  {q:"A ball rolls 12 m at a constant 4 m/s. How long does it take?",a:["3 s","48 s","0.33 s","16 s"],why:"time = distance ÷ speed = 12 ÷ 4 = 3 s."},
+  {q:"What does this graph show?",g:{ylabel:"Position (m)",xmax:6,xstep:1,ymax:10,ystep:2,pts:[[0,4],[6,4]]},a:["The object is not moving.","The object moves at a constant speed.","The object is speeding up.","The object is slowing down."],why:"On a position-time graph, a flat line means the position isn't changing."},
+  {q:"On a position-time graph, line A is steeper than line B. Which is true?",a:["Object A is moving faster.","Object B is moving faster.","They move at the same speed.","Object A is stopped."],why:"On a position-time graph, slope is speed. Steeper means faster."},
+  {q:"A car slows from 20 m/s to 5 m/s in 5 s. What is its acceleration?",a:["–3 m/s²","3 m/s²","–5 m/s²","–15 m/s²"],why:"(5 – 20) ÷ 5 = –3 m/s². Negative means slowing down."},
+  {q:"Which of these is a velocity?",a:["25 m/s north","25 m/s","25 m north","25 m"],why:"Velocity needs a speed (m/s) and a direction."},
+  {q:"What does this graph show?",g:{ylabel:"Speed (m/s)",xmax:6,xstep:1,ymax:12,ystep:2,pts:[[0,12],[6,0]]},a:["The object is slowing down at a steady rate.","The object is moving backward.","The object is stopped.","The object moves at a constant speed."],why:"This is a speed-time graph. Speed drops by the same amount each second."},
+  {q:"You walk 4 m east and then 3 m west. What is your displacement?",a:["1 m east","7 m east","7 m west","1 m west"],why:"You end up 1 m east of where you started. Your distance would be 7 m."},
+  {q:"How long does it take to travel 300 m at 15 m/s?",a:["20 s","4,500 s","0.05 s","285 s"],why:"time = distance ÷ speed = 300 ÷ 15 = 20 s."},
+  {q:"A ball on a string is swung in a circle at a steady speed. Is it accelerating?",a:["Yes, because its direction keeps changing","No, because its speed stays the same","No, because the string holds it","Only when it is at the top of the circle"],why:"Changing direction is a change in velocity, so it's acceleration."},
+  {q:"A rocket goes from 0 to 60 m/s in 4 s. What is its acceleration?",a:["15 m/s²","240 m/s²","64 m/s²","0.067 m/s²"],why:"(60 – 0) ÷ 4 = 15 m/s²."},
+  {q:"You walk all the way around a square block that is 100 m on each side and end at your front door. What distance did you walk?",a:["400 m","0 m","100 m","200 m"],why:"Distance is the whole path: 4 × 100 m. Your displacement would be 0 m."},
+  {q:"What is the speed of the object on this graph?",g:{ylabel:"Position (m)",xmax:5,xstep:1,ymax:10,ystep:2,pts:[[0,0],[5,10]]},a:["2 m/s","10 m/s","5 m/s","50 m/s"],why:"Slope of a position-time graph = 10 m ÷ 5 s = 2 m/s."},
+  {q:"A car's speedometer shows",a:["its speed at that instant","its average speed for the trip","its displacement","its acceleration"],why:"A speedometer reads instantaneous speed."},
+  {q:"Which unit is used for acceleration?",a:["m/s²","m/s","m","s/m"],why:"Acceleration is a change in velocity (m/s) per second."},
+  {q:"An object moves with a constant velocity. What is its acceleration?",a:["Zero","A constant positive number","Increasing","Equal to its velocity"],why:"No change in velocity means no acceleration."}
+ ]},
+{id:"for",name:"Forces, Newton's Laws & Momentum",
+ lesson:[
+  {h:"Forces and net force",b:`<p>A force is a push or pull, measured in newtons (N). Forces in the same direction add. Forces in opposite directions subtract, and the net force points toward the bigger one.</p><p><b>Balanced</b> forces (net force = 0) don't change motion. The object stays still or keeps moving at the same velocity. <b>Unbalanced</b> forces cause acceleration.</p>`,
+   ex:`30 N right and 12 N left: net force = 18 N right.`,
+   try:["An elevator moves up at a steady speed. Are the forces balanced?","Yes. Its velocity isn't changing, so the net force is zero."]},
+  {h:"Newton's first law and inertia",b:`<p>An object at rest stays at rest, and an object in motion keeps moving at the same velocity, unless an unbalanced force acts on it. <b>Inertia</b> is that resistance to a change in motion. More mass means more inertia.</p>`,
+   ex:`Pull a tablecloth out fast and the dishes stay put. A space probe with its engines off keeps coasting at the same velocity.`},
+  {h:"Newton's second law: F = ma",b:`<p>Net force = mass × acceleration. Rearranged: a = F ÷ m and m = F ÷ a.</p><ul><li>Same force, more mass → less acceleration.</li><li>To give twice the mass the same acceleration, you need twice the force.</li></ul><p><b>Weight</b> is a force: weight = mass × g, where g = 9.8 m/s² on Earth.</p>`,
+   ex:`A 24 N net force on a 6.0 kg cart: a = 24 ÷ 6.0 = 4.0 m/s².<br>A 50 kg student weighs 50 × 9.8 = 490 N.`},
+  {h:"Newton's third law",b:`<p>Forces come in pairs. If A pushes B, then B pushes A just as hard in the opposite direction. The pair doesn't cancel because the two forces act on different objects.</p>`,
+   ex:`A rocket pushes exhaust gases down, and the gases push the rocket up. When a bug hits a windshield, the forces on the bug and the windshield are equal. The bug just has much less mass, so it gets the worse end.`},
+  {h:"Friction and gravity",b:`<p><b>Friction</b> opposes motion between surfaces that touch, so it points opposite the direction something slides. It also turns motion into heat. Air resistance is friction with air. Grippy surfaces like cleats increase friction.</p><p><b>Gravity</b> attracts all objects with mass. It's stronger with more mass and weaker with more distance.</p>`},
+  {h:"Momentum",b:`<p>Momentum = mass × velocity, in kg·m/s. Something has momentum only if it's moving. A heavy object and a light object at the same velocity: the heavy one has more momentum.</p>`,
+   ex:`A 0.20 kg ball at 15 m/s: p = 0.20 × 15 = 3.0 kg·m/s.`}
+ ],
+ diag:[
+  {q:"A box has 50 N pulling right and 50 N pulling left. What happens to its motion?",a:["Its motion does not change.","It accelerates to the right.","It accelerates to the left.","It speeds up in both directions."]},
+  {q:"What pushes a rocket upward at launch?",a:["The exhaust gases pushing back on the rocket","The air under the rocket pushing up","Gravity getting weaker as it rises","The rocket's inertia"]},
+  {q:"A 4 kg ball has a net force of 20 N on it. What is its acceleration?",a:["5 m/s²","80 m/s²","0.2 m/s²","24 m/s²"]},
+  {q:"Which has the most momentum?",a:["A 1,000 kg car at 20 m/s","A 1,000 kg car at 10 m/s","A 50 kg runner at 8 m/s","A parked 2,000 kg truck"]},
+  {q:"Your hands get warm when you rub them together. Which force causes this?",a:["Friction","Gravity","Magnetism","Inertia"]},
+  {q:"Which is hardest to start moving?",a:["A shopping cart full of groceries","An empty shopping cart","A tennis ball","A bicycle"]},
+  {q:"Forces on an object are balanced when",a:["the net force is zero","the object is moving fast","only one force acts on it","the forces all point the same way"]},
+  {q:"You jump forward off a skateboard that was sitting still. What does the skateboard do?",a:["It rolls backward.","It rolls forward with you.","It stays still.","It flips upward."]}
+ ],
+ pool:[
+  {q:"Two dogs pull a sled east, one with 15 N and one with 40 N. What is the net force?",a:["55 N east","25 N east","25 N west","55 N west"],why:"Same direction, so add: 15 + 40 = 55 N east."},
+  {q:"A 60 N net force makes an object accelerate at 3 m/s². What is its mass?",a:["20 kg","180 kg","63 kg","0.05 kg"],why:"m = F ÷ a = 60 ÷ 3 = 20 kg."},
+  {q:"A magician yanks a tablecloth and the dishes stay on the table. Which idea explains this?",a:["Inertia (Newton's first law)","Action-reaction pairs (third law)","Gravity getting stronger","Friction increasing"],why:"The dishes resist the change in motion and stay at rest."},
+  {q:"A hammer hits a nail. Compared with the hammer's force on the nail, the nail's force on the hammer is",a:["equal and opposite","smaller, because the nail is smaller","larger, because the nail is sharp","zero, because the nail doesn't push"],why:"Third law: the forces in a pair are equal in size and opposite in direction."},
+  {q:"The gravitational pull between two objects gets stronger when",a:["their masses increase or they move closer together","they move farther apart","their masses decrease","they move faster"],why:"More mass and less distance both increase gravity."},
+  {q:"What is the momentum of a 0.5 kg ball moving at 6 m/s?",a:["3 kg·m/s","12 kg·m/s","6.5 kg·m/s","0.083 kg·m/s"],why:"p = m × v = 0.5 × 6 = 3 kg·m/s."},
+  {q:"Which situation has an unbalanced force?",a:["A soccer ball speeding up right after a kick","A lamp sitting on a table","A car at a constant 50 km/h on a straight road","A book resting on a shelf"],why:"Speeding up is acceleration, which takes an unbalanced force."},
+  {q:"Which way does air resistance push on a falling skydiver?",a:["Up, opposite the motion","Down, the same way she falls","Sideways","It doesn't push on her"],why:"Air resistance is friction, so it opposes motion."},
+  {q:"What is the weight of a 50 kg student on Earth?",a:["490 N","50 N","5.1 N","59.8 N"],why:"weight = m × g = 50 × 9.8 = 490 N."},
+  {q:"Why do soccer cleats have spikes?",a:["To increase friction with the ground","To reduce friction with the ground","To make the player lighter","To reduce the player's inertia"],why:"More grip means more friction, so players don't slip."},
+  {q:"An elevator moves upward at a constant speed. The forces on it are",a:["balanced","unbalanced, pointing up","unbalanced, pointing down","zero, because no forces act on it"],why:"Constant velocity means net force is zero. Forces still act, but they cancel."},
+  {q:"Cart A has 10 kg of mass and cart B has 5 kg. To give them the same acceleration, cart A needs",a:["twice the force","half the force","the same force","four times the force"],why:"F = ma. Double the mass at the same acceleration means double the force."},
+  {q:"A truck and a bicycle move at the same velocity. Which has more momentum?",a:["The truck, because it has more mass","The bicycle, because it is smaller","They have the same momentum","Neither, because momentum needs acceleration"],why:"Same velocity, more mass, more momentum."},
+  {q:"A bug hits a car's windshield. Which force is larger?",a:["They are equal.","The windshield's force on the bug","The bug's force on the windshield","Neither, because there is no force"],why:"Third law pairs are always equal. The bug has less mass, so the same force changes its motion much more."},
+  {q:"A space probe far from any planet turns off its engines. What happens to its motion?",a:["It keeps moving at the same velocity.","It slows down and stops.","It starts falling back to Earth.","It speeds up."],why:"With no unbalanced force, an object in motion stays in motion."},
+  {q:"You push a heavy box to the right across the floor. Which way does friction push on the box?",a:["To the left","To the right","Up","Down"],why:"Friction opposes the sliding motion."}
+ ]},
+{id:"eng",name:"Work, Power & Energy",
+ lesson:[
+  {h:"Work",b:`<p>Work = force × distance, in joules (J). Work is done only when the object moves in the direction of the force. Holding something still does no work on it. Carrying it level does no work on it either, because you push up but it moves sideways.</p>`,
+   ex:`A crane lifts a 2,000 N beam 10 m: W = 2,000 × 10 = 20,000 J.`,
+   try:["You push on a wall that doesn't move. How much work do you do on it?","None. The wall doesn't move, so distance = 0."]},
+  {h:"Power",b:`<p>Power = work ÷ time, in watts (W). 1 W = 1 J per second. The same work done faster takes more power. Rearranged: W = P × t and t = W ÷ P.</p>`,
+   ex:`600 J of work in 4.0 s: P = 600 ÷ 4.0 = 150 W.`},
+  {h:"Kinetic energy",b:`<p>Kinetic energy is energy of motion: KE = 0.5mv². It depends on mass and speed. Speed is squared, so doubling speed makes KE four times bigger, while doubling mass only doubles it.</p>`,
+   ex:`A 2.0 kg ball at 4.0 m/s: KE = 0.5 × 2.0 × 4.0² = 16 J.`},
+  {h:"Potential energy",b:`<p>Gravitational potential energy is stored by height: GPE = mgh, with g = 9.8 m/s² on Earth. m × g is the object's weight, so GPE really depends on <b>weight and height</b>. Three times as high means three times the GPE.</p><p>Other stored energy: <b>elastic</b> (a stretched rubber band or spring) and <b>chemical</b> (food, fuel, batteries).</p>`,
+   ex:`A 10 kg box lifted 2.0 m: GPE = 10 × 9.8 × 2.0 = 196 J.`},
+  {h:"Energy changes form",b:`<p>Forms include chemical, thermal, electrical, radiant (light), sound, nuclear, elastic, and mechanical (kinetic + potential).</p><ul><li>Flashlight: chemical → electrical → radiant</li><li>Car engine: chemical → thermal → mechanical</li><li>Fan: electrical → kinetic</li><li>Plants: radiant → chemical</li></ul>`},
+  {h:"Conservation of energy",b:`<p>Energy can't be created or destroyed, only changed. On a swing or a thrown ball, KE and GPE trade back and forth: highest point = most GPE and least KE, lowest point = most KE.</p><p>When energy seems to disappear, friction has turned it into thermal energy and sound. That's why brakes get hot and bouncing balls stop.</p>`}
+ ],
+ diag:[
+  {q:"You push a box with 30 N for 2 m. How much work do you do?",a:["60 J","15 J","32 J","28 J"]},
+  {q:"A student does 400 J of work in 8 s. What is his power?",a:["50 W","3,200 W","408 W","0.02 W"]},
+  {q:"Which change would increase a moving cart's kinetic energy the most?",a:["Doubling its speed","Doubling its mass","Cutting its speed in half","Cutting its mass in half"]},
+  {q:"What energy changes happen in a battery flashlight?",a:["Chemical → electrical → radiant","Radiant → electrical → chemical","Thermal → chemical → radiant","Electrical → nuclear → radiant"]},
+  {q:"A pendulum swings back and forth. At the lowest point of its swing, it has the most",a:["kinetic energy","gravitational potential energy","chemical energy","total energy"]},
+  {q:"You lift the same box onto a 1 m shelf and then a 3 m shelf. Its GPE on the 3 m shelf is",a:["3 times as much","the same","one-third as much","9 times as much"]},
+  {q:"Which quantity is measured in joules?",a:["Kinetic energy","Power","Force","Speed"]},
+  {q:"What energy changes happen in a gasoline car engine?",a:["Chemical → thermal → mechanical","Mechanical → chemical → thermal","Electrical → radiant → mechanical","Thermal → nuclear → mechanical"]}
+ ],
+ pool:[
+  {q:"A 10 kg box is lifted onto a shelf 2 m high. How much gravitational potential energy does it gain?",a:["196 J","20 J","98 J","12 J"],why:"GPE = mgh = 10 × 9.8 × 2 = 196 J."},
+  {q:"What is the kinetic energy of a 2 kg ball moving at 3 m/s?",a:["9 J","6 J","18 J","3 J"],why:"KE = 0.5 × 2 × 3² = 0.5 × 2 × 9 = 9 J."},
+  {q:"A 300 W motor does 1,200 J of work. How long does it take?",a:["4 s","360,000 s","0.25 s","900 s"],why:"t = W ÷ P = 1,200 ÷ 300 = 4 s."},
+  {q:"Motor A does 500 J of work in 10 s. Motor B does 500 J in 5 s. Which is true?",a:["Motor B is more powerful.","Motor A is more powerful.","They have the same power.","Motor B did more work."],why:"Same work, less time, so Motor B has more power (100 W vs. 50 W)."},
+  {q:"A car brakes to a stop. Most of its kinetic energy becomes",a:["thermal energy in the brakes","gravitational potential energy","chemical energy in the gas","nothing, because it is destroyed"],why:"Friction in the brakes turns kinetic energy into heat."},
+  {q:"A solar-powered calculator changes",a:["radiant energy into electrical energy","electrical energy into radiant energy","chemical energy into thermal energy","sound energy into electrical energy"],why:"Its panel turns light into electricity."},
+  {q:"Which has the most gravitational potential energy?",a:["A 2 kg book on a 2 m shelf","A 2 kg book on a 1 m shelf","A 1 kg book on a 1 m shelf","A 2 kg book on the floor"],why:"GPE depends on weight and height. Same book, higher shelf, more GPE."},
+  {q:"For work to be done on an object, the object must",a:["move in the direction of the force","be pushed very hard","be heavy","stay perfectly still"],why:"No motion in the direction of the force means no work."},
+  {q:"A skateboarder doubles her speed. Her kinetic energy becomes",a:["4 times as large","2 times as large","the same","half as large"],why:"KE depends on speed squared: 2² = 4."},
+  {q:"A ball is thrown straight up. At its highest point, it has",a:["the most GPE and the least KE","the most KE and the least GPE","no energy at all","equal KE and GPE"],why:"It's momentarily stopped at the top, so KE is lowest and height (GPE) is highest."},
+  {q:"One watt is equal to",a:["1 joule per second","1 newton per meter","1 joule per meter","1 newton per second"],why:"Power = work ÷ time, so J/s."},
+  {q:"A crane lifts a 2,000 N steel beam 10 m. How much work does it do?",a:["20,000 J","200 J","2,010 J","0.005 J"],why:"W = F × d = 2,000 × 10 = 20,000 J."},
+  {q:"You rub sandpaper on wood and both get warm. What energy change happened?",a:["Mechanical → thermal","Thermal → mechanical","Chemical → electrical","Radiant → thermal"],why:"Friction turns motion into heat."},
+  {q:"An electric fan changes",a:["electrical energy into kinetic energy","kinetic energy into electrical energy","chemical energy into radiant energy","thermal energy into electrical energy"],why:"Electricity makes the blades spin."},
+  {q:"A stretched rubber band stores",a:["elastic potential energy","kinetic energy","nuclear energy","radiant energy"],why:"Stretching or compressing stores elastic energy."},
+  {q:"During photosynthesis, plants change",a:["radiant energy into chemical energy","chemical energy into radiant energy","thermal energy into nuclear energy","electrical energy into chemical energy"],why:"Plants store sunlight's energy in sugar."}
+ ]},
+{id:"res",name:"Energy Resources",
+ lesson:[
+  {h:"Renewable or nonrenewable",b:`<p><b>Renewable</b> resources are replaced naturally in a human lifetime: solar, wind, hydroelectric, geothermal, tidal, and biomass (wood, crop waste).</p><p><b>Nonrenewable</b> resources run out: coal, oil, and natural gas (fossil fuels, which took millions of years to form from ancient plants and animals) and uranium for nuclear power.</p>`},
+  {h:"How electricity is made",b:`<p>Most power plants spin a turbine connected to a <b>generator</b>, which turns kinetic energy into electrical energy.</p><ul><li>Fossil fuels: burning heats water into steam, and steam spins the turbine.</li><li>Nuclear: splitting uranium atoms (fission) heats water into steam.</li><li>Wind: moving air spins the turbine.</li><li>Hydroelectric: water falls (GPE → kinetic) and spins the turbine.</li><li>Solar panels: light becomes electricity directly, with no turbine.</li></ul>`,
+   try:["Which of these makes electricity without a turbine: coal, wind, solar panels, or nuclear?","Solar panels."]},
+  {h:"Tradeoffs",b:`<ul><li><b>Fossil fuels:</b> reliable day and night, but release CO₂ and air pollution and will run out.</li><li><b>Nuclear:</b> large, steady power with little CO₂, but radioactive waste must be stored for thousands of years, and plants are costly to build.</li><li><b>Solar and wind:</b> no fuel cost and no CO₂ while running, but only work when the sun shines or wind blows, unless batteries store extra energy.</li><li><b>Hydroelectric:</b> steady, but dams flood land and change river ecosystems.</li><li><b>Geothermal:</b> steady, but only where Earth's heat is near the surface.</li></ul>`},
+  {h:"Location and saving energy",b:`<p>The best resource depends on the place. Florida is flat with few fast rivers, so hydroelectric doesn't fit, but it gets lots of sun. Most energy on Earth traces back to the Sun, including wind and fossil fuels.</p><p>Using less energy, like turning off lights and unplugging chargers, saves resources too.</p>`}
+ ],
+ diag:[
+  {q:"Which is a renewable energy resource?",a:["Geothermal","Natural gas","Oil","Uranium"]},
+  {q:"What energy change happens in a wind turbine?",a:["Kinetic energy of the wind → electrical","Electrical → kinetic energy of the wind","Chemical → electrical","Radiant → thermal"]},
+  {q:"Why do many solar power systems include batteries?",a:["Solar panels make no electricity at night","Batteries make the panels brighter","Solar panels need batteries to start","Batteries cool the panels"]},
+  {q:"Fossil fuels formed from",a:["remains of ancient plants and animals","heat deep inside Earth","uranium in rocks","energy from wind"]},
+  {q:"Which is a disadvantage of hydroelectric dams?",a:["They flood land and change river ecosystems.","They release large amounts of CO₂.","They produce radioactive waste.","Their fuel will run out soon."]},
+  {q:"How do solar panels produce electricity?",a:["They change light directly into electricity.","They heat water to spin a turbine.","They burn sunlight as a fuel.","They use wind to spin a generator."]},
+  {q:"Which is a disadvantage of nuclear power?",a:["Its waste stays radioactive for thousands of years.","It releases large amounts of CO₂.","It only works on sunny days.","It needs a windy location."]},
+  {q:"Which energy resource can only be used in certain places, where Earth's heat is close to the surface?",a:["Geothermal","Natural gas","Coal","Oil"]}
+ ],
+ pool:[
+  {q:"Which is a fossil fuel?",a:["Natural gas","Uranium","Biomass","Geothermal"],why:"Coal, oil, and natural gas are fossil fuels. Uranium is nonrenewable but not a fossil fuel."},
+  {q:"What is a major disadvantage of burning coal?",a:["It releases CO₂ and air pollution.","It only works on sunny days.","It produces radioactive waste.","It needs a fast-flowing river."],why:"Burning fossil fuels releases carbon dioxide and pollutants."},
+  {q:"Which resource uses heat from inside Earth?",a:["Geothermal","Biomass","Hydroelectric","Solar"],why:"\"Geo\" means Earth and \"thermal\" means heat."},
+  {q:"Why is uranium a nonrenewable resource?",a:["Earth has a limited supply that isn't replaced.","It releases CO₂ when used.","It only works during the day.","It comes from living things."],why:"Uranium is mined, and new uranium doesn't form on a human timescale."},
+  {q:"In most power plants, which part changes kinetic energy into electrical energy?",a:["The generator","The solar panel","The battery","The smokestack"],why:"The spinning turbine turns the generator, which makes electricity."},
+  {q:"Why does Florida have very few hydroelectric plants?",a:["It is flat and has few fast-moving rivers.","It gets too much sunshine.","Its water is too warm.","It has no lakes."],why:"Hydroelectric power needs water falling from a height or moving quickly."},
+  {q:"What is an advantage of wind energy?",a:["No fuel cost and no CO₂ while running","It works the same on calm days","It needs no space","It never needs repairs"],why:"Wind is free and turbines don't burn anything. Calm days are its weakness."},
+  {q:"Which is an example of biomass energy?",a:["Burning wood or crop waste","Splitting uranium atoms","Using heat from hot springs","Capturing sunlight with panels"],why:"Biomass comes from plants and other living material."},
+  {q:"Fossil fuels are nonrenewable because",a:["they take millions of years to form","they are found only in Florida","they can't be burned","they come from the Sun"],why:"We use them far faster than nature makes them."},
+  {q:"Tidal energy comes from",a:["the rise and fall of ocean tides","heat inside Earth","burning seaweed","sunlight on the ocean"],why:"Moving tidewater spins turbines."},
+  {q:"How do batteries help a wind farm?",a:["They store extra electricity for calm times.","They make the wind blow harder.","They turn the turbines when it's windy.","They reduce the turbines' cost."],why:"Storage covers the times the wind isn't blowing."},
+  {q:"Which produces electricity without spinning a turbine?",a:["Solar panels","Wind turbines","Coal plants","Nuclear plants"],why:"Solar panels change light directly into electricity."},
+  {q:"Which gas released by burning fossil fuels is linked to climate change?",a:["Carbon dioxide","Oxygen","Helium","Nitrogen"],why:"Burning carbon-based fuels releases CO₂."},
+  {q:"What energy changes happen at a hydroelectric dam?",a:["GPE of water → kinetic → electrical","Chemical → thermal → electrical","Radiant → electrical","Nuclear → thermal → electrical"],why:"Water falls from a height, speeds up, and spins the turbine."},
+  {q:"Wind and fossil fuels both get their energy, originally, from",a:["the Sun","Earth's core","the Moon","uranium"],why:"The Sun heats air to make wind, and ancient plants stored sunlight that became fossil fuels."},
+  {q:"Which action saves energy resources at home?",a:["Turning off lights when you leave a room","Leaving chargers plugged in all day","Running the dryer with one shirt","Keeping the TV on in empty rooms"],why:"Using less electricity means burning less fuel to make it."}
+ ]},
+{id:"calc",name:"Calculations",
+ lesson:[
+  {h:"How to solve any problem",b:`<ul><li>Write what you know, with units.</li><li>Write what you're looking for.</li><li>Pick the equation that connects them.</li><li>Rearrange it <b>before</b> plugging in numbers.</li><li>Plug in with units and solve.</li><li>Round to the correct sig figs and write the unit.</li></ul><p>In this app, type only the number and choose the unit from the list.</p>`},
+  {h:"The equations",b:`<ul><li>Density: D = m ÷ V (g/mL or g/cm³)</li><li>Speed: s = d ÷ t (m/s, km/h)</li><li>Acceleration: a = (v<sub>f</sub> – v<sub>i</sub>) ÷ t (m/s²)</li><li>Force: F = ma (N)</li><li>Momentum: p = mv (kg·m/s)</li><li>Work: W = Fd (J)</li><li>Power: P = W ÷ t (W)</li><li>Kinetic energy: KE = 0.5mv² (J)</li><li>Potential energy: GPE = mgh (J), with g = 9.8 m/s² on Earth</li></ul>`},
+  {h:"Rearranging",b:`<p>If X = Y ÷ Z, then Y = X × Z and Z = Y ÷ X.</p><p>If X = Y × Z, then Y = X ÷ Z and Z = X ÷ Y.</p><p>For GPE = mgh, solve for one letter by dividing by the other two: h = GPE ÷ (m × g).</p><p>For acceleration, final velocity = initial velocity + (a × t), and t = (v<sub>f</sub> – v<sub>i</sub>) ÷ a.</p>`,
+   ex:`A car speeds up from rest at 2.0 m/s² for 4.5 s. v<sub>f</sub> = 0 + 2.0 × 4.5 = 9.0 m/s.`,
+   try:["A 2.0 kg rock has 59 J of GPE. How high is it?","h = 59 ÷ (2.0 × 9.8) = 3.0 m (2 sig figs)."]},
+  {h:"Sig figs in your answer",b:`<p>Count the sig figs in each number you were given. Round your answer to the <b>fewest</b>. Trailing zeros after a decimal count, so 4.0 has 2 sig figs and your answer needs 2.</p><p>If the calculator shows 3 and you need 2 sig figs, write 3.0. If it shows 2,847 and you need 2, write 2,800.</p>`,
+   ex:`48 J ÷ 3.0 s = 16 W (2 sig figs). 912 J ÷ 3.20 s = 285 W (3 sig figs).`}
+ ],
+ diag:[
+  {type:"num",q:"A metal cube has a mass of 81.0 g and a volume of 30.0 cm³. What is its density?",v:2.70,sf:3,u:"g/cm³",units:["g/cm³","cm³/g","g","kg/cm³"]},
+  {type:"num",q:"A hiker walks 8.4 km at a steady 2.8 km/h. How long does it take?",v:3.0,sf:2,u:"h",units:["h","km","km/h","h/km"]},
+  {type:"num",q:"A car starts from rest and accelerates at 3.0 m/s² for 4.0 s. What is its final velocity?",v:12,sf:2,u:"m/s",units:["m/s","m/s²","m","s"]},
+  {type:"num",q:"A net force of 45 N acts on a 15 kg box. What is its acceleration?",v:3.0,sf:2,u:"m/s²",units:["m/s²","m/s","N","kg"]},
+  {type:"num",q:"A 0.060 kg tennis ball has a momentum of 1.5 kg·m/s. How fast is it moving?",v:25,sf:2,u:"m/s",units:["m/s","kg·m/s","m/s²","kg"]},
+  {type:"num",q:"A student does 630 J of work pushing a cart 18 m. How much force did he use?",v:35,sf:2,u:"N",units:["N","J","W","m"]},
+  {type:"num",q:"A 250 W motor does 1,800 J of work. How long does it run?",v:7.2,sf:2,u:"s",units:["s","W","J","m/s"]},
+  {type:"num",q:"A 3.0 kg rock sitting on a ledge has 88 J of gravitational potential energy. How high is the ledge?",v:3.0,sf:2,u:"m",units:["m","J","kg","N"]}
+ ],
+ pool:[
+  {type:"num",q:"Gold has a density of 19.3 g/cm³. A gold charm has a volume of 0.45 cm³. What is its mass?",v:8.7,sf:2,u:"g",units:["g","g/cm³","cm³","kg"],why:"m = D × V = 19.3 × 0.45 = 8.685 → 8.7 g (0.45 has 2 sig figs)."},
+  {type:"num",q:"You have 52.0 g of cooking oil with a density of 0.80 g/mL. What volume is it?",v:65,sf:2,u:"mL",units:["mL","g","g/mL","mL/g"],why:"V = m ÷ D = 52.0 ÷ 0.80 = 65 mL (0.80 has 2 sig figs)."},
+  {type:"num",q:"A cheetah runs 245 m in 8.5 s. What is its average speed?",v:29,sf:2,u:"m/s",units:["m/s","m","s","m/s²"],why:"s = d ÷ t = 245 ÷ 8.5 = 28.8 → 29 m/s (2 sig figs)."},
+  {type:"num",q:"A plane flies at 850 km/h for 2.5 h. How far does it travel?",v:2100,sf:2,u:"km",units:["km","km/h","h","km/h²"],why:"d = s × t = 850 × 2.5 = 2,125 → 2,100 km (2 sig figs)."},
+  {type:"num",q:"Sound travels at 343 m/s. How long does it take to travel 1,029 m?",v:3.00,sf:3,u:"s",units:["s","m","m/s","m/s²"],why:"t = d ÷ s = 1,029 ÷ 343 = 3 → 3.00 s (3 sig figs)."},
+  {type:"num",q:"A bus slows from 15.0 m/s to 3.0 m/s in 4.0 s. What is its acceleration? (Include a negative sign if it is slowing down.)",v:-3.0,sf:2,u:"m/s²",units:["m/s²","m/s","s","m"],why:"a = (3.0 – 15.0) ÷ 4.0 = –3.0 m/s²."},
+  {type:"num",q:"A skater speeds up from 2.0 m/s to 8.0 m/s with an acceleration of 1.5 m/s². How long does it take?",v:4.0,sf:2,u:"s",units:["s","m/s²","m/s","m"],why:"t = (v<sub>f</sub> – v<sub>i</sub>) ÷ a = 6.0 ÷ 1.5 = 4.0 s."},
+  {type:"num",q:"A 1,400 kg car accelerates at 2.5 m/s². What net force acts on it?",v:3500,sf:2,u:"N",units:["N","kg","m/s²","J"],why:"F = ma = 1,400 × 2.5 = 3,500 N."},
+  {type:"num",q:"A net force of 84 N gives a crate an acceleration of 6.0 m/s². What is the crate's mass?",v:14,sf:2,u:"kg",units:["kg","N","m/s²","g"],why:"m = F ÷ a = 84 ÷ 6.0 = 14 kg."},
+  {type:"num",q:"A 72 kg skier moves at 12 m/s. What is her momentum?",v:860,sf:2,u:"kg·m/s",units:["kg·m/s","m/s","N","J"],why:"p = mv = 72 × 12 = 864 → 860 kg·m/s (2 sig figs)."},
+  {type:"num",q:"An object moving at 4.5 m/s has a momentum of 18 kg·m/s. What is its mass?",v:4.0,sf:2,u:"kg",units:["kg","kg·m/s","m/s","N"],why:"m = p ÷ v = 18 ÷ 4.5 = 4.0 kg."},
+  {type:"num",q:"You push a lawn mower with 135 N of force for 6.4 m. How much work do you do?",v:860,sf:2,u:"J",units:["J","N","W","m"],why:"W = Fd = 135 × 6.4 = 864 → 860 J (6.4 has 2 sig figs)."},
+  {type:"num",q:"A 160 N force does 2,400 J of work on a sled. How far does the sled move?",v:15,sf:2,u:"m",units:["m","J","N","W"],why:"d = W ÷ F = 2,400 ÷ 160 = 15 m."},
+  {type:"num",q:"A weightlifter does 4,800 J of work in 15 s. What is her power?",v:320,sf:2,u:"W",units:["W","J","N","s"],why:"P = W ÷ t = 4,800 ÷ 15 = 320 W."},
+  {type:"num",q:"What is the kinetic energy of a 0.40 kg soccer ball moving at 15 m/s?",v:45,sf:2,u:"J",units:["J","W","N","kg·m/s"],why:"KE = 0.5 × 0.40 × 15² = 0.5 × 0.40 × 225 = 45 J."},
+  {type:"num",q:"A 55 kg diver stands on a 3.0 m diving board. How much gravitational potential energy does she have?",v:1600,sf:2,u:"J",units:["J","N","kg","W"],why:"GPE = mgh = 55 × 9.8 × 3.0 = 1,617 → 1,600 J (2 sig figs)."}
+ ]},
+{id:"data",name:"Data Analysis",
+ lesson:[
+  {h:"Start with the table",b:`<p>Before answering anything, read the column headings and the sentence above the table.</p><ul><li>What was changed on purpose? That's the independent variable.</li><li>What was measured? That's the dependent variable.</li><li>What stayed the same? Those are constants, and they're often in the description, not the table.</li></ul><p>Check the units in each heading. You'll need them for calculations.</p>`},
+  {h:"Calculating from a row",b:`<p>Find the row the question is about, pull out the numbers, and use the right equation. Some numbers you need may be in the description, like a height or a mass that stayed the same for every trial. Round to the sig figs of the data.</p>`,
+   ex:`A ball rolls 3.0 m. One trial took 1.5 s. Speed = 3.0 ÷ 1.5 = 2.0 m/s.`},
+  {h:"Testing a claim",b:`<p>When someone makes a claim about data, check it with actual numbers from the table. "Doubles" means multiplied by 2. Find two rows where one variable doubled, then see if the other one did too.</p>`,
+   ex:`Claim: "Doubling the height doubles the speed." Height 0.5 m → speed 3.1 m/s. Height 1.0 m → speed 4.4 m/s. If speed doubled it would be 6.2 m/s, so the claim isn't supported.`,
+   try:["Force 3.0 N gives 1.5 m/s². Force 6.0 N gives 3.0 m/s². Does doubling the force double the acceleration?","Yes. 1.5 × 2 = 3.0."]},
+  {h:"Comparing options",b:`<p>Real choices have tradeoffs. No option wins on everything. For each option, ask what it's best at and what its biggest weakness is.</p><p>For cost over time: total cost = upfront cost + (yearly cost × number of years). Something cheaper to buy can cost more in the long run.</p><p>Evidence has to actually favor the option you're defending. A high price is never a reason to choose something.</p>`,
+   ex:`Heater A: $200 + $90 per year. Heater B: $500 + $20 per year. Over 5 years, A = 200 + 450 = $650 and B = 500 + 100 = $600. B is cheaper over 5 years.`},
+  {h:"Energy chains",b:`<p>Trace energy from where it starts to where it ends up.</p><ul><li>Gas or diesel engine: chemical → thermal → mechanical (kinetic)</li><li>Electric vehicle: chemical (battery) → electrical → kinetic</li><li>Solar pump: radiant → electrical → kinetic</li><li>Wind pump: kinetic (wind) → kinetic (pump)</li></ul>`}
+ ],
+ diag:[
+  {t:"para",q:"What is the independent variable?",a:["Canopy area","Fall time","Drop height","Mass of the washers"]},
+  {t:"para",q:"Which is a constant in this investigation?",a:["The drop height","The canopy area","The fall time","The average speed"]},
+  {t:"para",type:"num",q:"What was the average speed of the 400 cm² parachute?",v:0.87,sf:2,u:"m/s",units:["m/s","m","s","m/s²"]},
+  {t:"para",q:"A student claims, \"Doubling the canopy area doubles the fall time.\" Is the claim supported?",a:["No. From 400 to 800 cm², the fall time went from 2.3 s to 3.2 s, not 4.6 s.","Yes. From 400 to 800 cm², the fall time doubled.","Yes. Every larger canopy fell more slowly.","No. The 100 cm² parachute had the longest fall time."]},
+  {t:"vans",q:"One route is 300 km a day with no time to stop and recharge. Which data rules out the electric van for this route?",a:["Its 250 km range","Its $55,000 price","Its 0 tons of CO₂","Its $1,500 yearly charging cost"]},
+  {t:"vans",q:"Counting the price plus 5 years of fuel or charging, which van costs the least?",a:["Electric","Gas","Hybrid","They all cost the same."]},
+  {t:"vans",q:"The electric van releases no CO₂ while driving. Where could CO₂ still come from?",a:["A power plant that burns fossil fuels to make the electricity","The van's battery as it charges","The van's tires","Nowhere. Electric vans never lead to CO₂."]},
+  {t:"vans",q:"What energy changes happen as the electric van drives?",a:["Chemical (battery) → electrical → kinetic","Electrical → chemical → thermal","Kinetic → electrical → chemical","Radiant → chemical → kinetic"]}
+ ],
+ pool:[
+  {t:"cart",q:"What is the dependent variable?",a:["Acceleration","Net force","Mass of the cart","Length of the track"],why:"Acceleration was measured. Force was changed on purpose."},
+  {t:"cart",q:"What pattern do the data show?",a:["When the force doubles, the acceleration doubles.","When the force doubles, the acceleration is cut in half.","The acceleration stays the same no matter the force.","Force and acceleration have no relationship."],why:"2.0 N → 1.0 m/s² and 4.0 N → 2.0 m/s²: force doubled, acceleration doubled."},
+  {t:"cart",type:"num",q:"Predict the acceleration if the same cart were pulled with a net force of 10.0 N.",v:5.0,sf:2,u:"m/s²",units:["m/s²","m/s","N","kg"],why:"a = F ÷ m = 10.0 ÷ 2.0 = 5.0 m/s². The pattern also shows acceleration is half the force."},
+  {t:"cart",type:"num",q:"Use any row to calculate the mass of the cart.",v:2.0,sf:2,u:"kg",units:["kg","N","m/s²","g"],why:"m = F ÷ a. For example, 6.0 ÷ 3.0 = 2.0 kg."},
+  {t:"stairs",type:"num",q:"How much work did Diego do climbing the stairs?",v:2800,sf:2,u:"J",units:["J","W","N","s"],why:"W = F × d = 700 × 4.0 = 2,800 J. Weight is the force."},
+  {t:"stairs",type:"num",q:"What was Carlos's power?",v:450,sf:2,u:"W",units:["W","J","N","s"],why:"Work = 450 × 4.0 = 1,800 J. Power = 1,800 ÷ 4.0 = 450 W."},
+  {t:"stairs",q:"Who did the most work?",a:["Diego","Andrés","Ben","Carlos"],why:"Everyone climbed 4.0 m, so the heaviest student did the most work."},
+  {t:"stairs",q:"A coach says, \"The student who did the most work was also the most powerful.\" Is that right?",a:["No. Diego did the most work (2,800 J), but Carlos had more power (450 W vs. 400 W).","Yes. Diego did the most work and had the most power.","Yes. Work and power are the same thing.","No. Ben did the most work but had the least power."],why:"Power also depends on time. Carlos did less work but did it faster."},
+  {t:"pump",q:"Which data best supports choosing the solar pump?",a:["It has $0 fuel cost and almost no CO₂.","It works at night.","It has the lowest cost to install.","It has the highest repair cost."],why:"Those cells favor solar. The others are false or would argue against it."},
+  {t:"pump",q:"Counting installation plus 3 years of fuel and repairs, which pump costs the least?",a:["Solar","Diesel","Wind","They all cost the same."],why:"Diesel: 8,000 + 3 × 5,900 = $25,700. Solar: 22,000 + 3 × 200 = $22,600. Wind: 30,000 + 3 × 600 = $31,800."},
+  {t:"pump",q:"Based on the table, what is the biggest weakness of the wind pump?",a:["It costs the most to install and only works when windy.","It releases the most CO₂.","It has the highest fuel cost.","It can't run during the day."],why:"$30,000 is the highest install cost, and it depends on wind."},
+  {t:"pump",q:"What energy changes happen in the diesel pump?",a:["Chemical → thermal → kinetic","Radiant → electrical → kinetic","Kinetic → electrical → chemical","Thermal → chemical → radiant"],why:"Burning diesel releases heat, and the engine turns it into motion."},
+  {t:"toycar",q:"During which time was the car stopped?",a:["2.0 s to 4.0 s","0.0 s to 2.0 s","4.0 s to 5.0 s","It never stopped."],why:"The position stayed at 6.0 m from 2.0 s to 4.0 s."},
+  {t:"toycar",type:"num",q:"What was the car's average speed during the first 2.0 s?",v:3.0,sf:2,u:"m/s",units:["m/s","m","s","m/s²"],why:"6.0 m ÷ 2.0 s = 3.0 m/s."},
+  {t:"toycar",q:"What was the car's average speed for the whole 5.0 s?",a:["2.2 m/s","11 m/s","5.0 m/s","3.0 m/s"],why:"Total distance ÷ total time = 11.0 m ÷ 5.0 s = 2.2 m/s, counting the time it was stopped."},
+  {t:"toycar",q:"On a position-time graph of these data, what would the section from 2.0 s to 4.0 s look like?",a:["A flat, horizontal line","A line rising steeply","A line going down","A curve bending upward"],why:"Position isn't changing, so the line is flat."}
+ ]}
+];
+
+/* ---------- helpers ---------- */
+function graph(o){
+  const W=280,H=180,L=46,B=36,T=12,R=12,pw=W-L-R,ph=H-T-B;
+  const X=x=>L+x/o.xmax*pw, Y=y=>T+ph-y/o.ymax*ph;
+  let g="";
+  for(let x=0;x<=o.xmax;x+=o.xstep) g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${T+ph}" stroke="var(--line)"/><text x="${X(x)}" y="${T+ph+14}" font-size="10" text-anchor="middle" fill="var(--muted)">${x}</text>`;
+  for(let y=0;y<=o.ymax;y+=o.ystep) g+=`<line x1="${L}" y1="${Y(y)}" x2="${L+pw}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+3}" font-size="10" text-anchor="end" fill="var(--muted)">${y}</text>`;
+  const pts=o.pts.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+  return `<svg class="graph" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.ylabel} versus time graph">${g}
+  <line x1="${L}" y1="${T+ph}" x2="${L+pw}" y2="${T+ph}" stroke="var(--ink)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${T+ph}" stroke="var(--ink)"/>
+  <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+  <text x="${L+pw/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--ink)">Time (s)</text>
+  <text x="12" y="${T+ph/2}" font-size="11" text-anchor="middle" fill="var(--ink)" transform="rotate(-90 12 ${T+ph/2})">${o.ylabel}</text></svg>`;
+}
+function table(key){
+  const t=TABLES[key];
+  return `<div class="dt"><p class="muted">${t.intro}</p><div class="tw"><table><thead><tr>${t.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+  <tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const topic=id=>TOPICS.find(t=>t.id===id);
+const PASS=7, N=8;
+
+function cleanNum(s){return String(s).trim().replace(/,/g,"").replace(/[−–—]/g,"-");}
+function validNum(s){return /^-?(\d+\.?\d*|\.\d+)$/.test(cleanNum(s));}
+function sigFigs(s){
+  let x=cleanNum(s).replace("-","");
+  if(x.includes(".")){x=x.replace(".","").replace(/^0+/,"");return x.length;}
+  x=x.replace(/^0+/,"").replace(/0+$/,"");return x.length;
+}
+function grade(it,ans){
+  if(it.type!=="num") return {ok:ans===it.correct};
+  if(!ans||!validNum(ans.v)) return {ok:false};
+  const val=parseFloat(cleanNum(ans.v)), valOk=Math.abs(val-it.v)<=1e-9*Math.max(1,Math.abs(it.v));
+  const sfOk=sigFigs(ans.v)===it.sf, uOk=ans.u===it.u;
+  return {ok:valOk&&sfOk&&uOk,valOk,sfOk,uOk};
+}
+function makeItem(t,q,key){
+  const base={topic:t.id,key,q:q.q,g:q.g,t:q.t,why:q.why};
+  if(q.type==="num") return Object.assign(base,{type:"num",v:q.v,sf:q.sf,u:q.u,units:shuffle(q.units)});
+  const order=shuffle([0,1,2,3]);
+  return Object.assign(base,{opts:order.map(i=>q.a[i]),correct:order.indexOf(0)});
+}
+
+/* ---------- saved progress (this browser only) ---------- */
+const KEY="ps-midterm-review-v2";
+let S={diag:{},best:{},seen:{},cleared:{},qseen:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")S=Object.assign(S,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const app=document.getElementById("app");
+let quiz=null;
+const toTop=()=>window.scrollTo(0,0);
+
+/* ---------- home ---------- */
+function statusOf(t){
+  if(S.cleared[t.id]) return `<span class="chip good">Cleared</span>`;
+  if(S.diag[t.id]==null) return `<span class="chip">Not started</span>`;
+  return `<span class="chip warn">Keep going</span>`;
+}
+function home(){
+  const done=TOPICS.filter(t=>S.cleared[t.id]).length;
+  app.innerHTML=`<div class="stack">
+   <div class="stack" style="gap:8px"><span class="eyebrow">Physical Science · Midterm Review</span><h1>Midterm Check-Up</h1>
+    <p class="muted">Work through each topic. Clear all ${TOPICS.length} and you're ready for the midterm.</p></div>
+   <div class="panel stack">
+    <div class="row" style="justify-content:space-between"><b>${done} of ${TOPICS.length} topics cleared</b><span class="muted" style="font-size:.85rem">Clear a topic: ${PASS} of ${N} right</span></div>
+    <div class="bar"><i style="width:${done/TOPICS.length*100}%"></i></div>
+    <div class="steps">
+     <div class="step"><b>1. Check-up</b><span class="muted">${N} questions, no notes. Score ${PASS}+ and the topic is cleared.</span></div>
+     <div class="step"><b>2. Lesson</b><span class="muted">Didn't clear it? Read the lesson for that topic.</span></div>
+     <div class="step"><b>3. New questions</b><span class="muted">Try a fresh set of ${N}. Score ${PASS}+ to clear it.</span></div>
+    </div>
+   </div>
+   <div class="panel">${TOPICS.map(t=>{
+     const d=S.diag[t.id],b=S.best[t.id];let acts="";
+     if(d==null) acts=`<button class="btn primary" data-d="${t.id}">Start check-up</button>`;
+     else if(!S.cleared[t.id]) acts=`<button class="btn ${S.seen[t.id]?"":"primary"}" data-l="${t.id}">Open lesson</button>`+(S.seen[t.id]?`<button class="btn primary" data-p="${t.id}">Try ${N} new questions</button>`:"");
+     else acts=`<button class="btn" data-l="${t.id}">Review lesson</button><button class="btn" data-p="${t.id}">More practice</button>`;
+     return `<div class="sec"><div class="stack" style="gap:4px"><span class="name">${t.name}</span>
+       <span class="nums">${d==null?"Not taken yet":`Check-up ${d}/${N}`}${b!=null?` · Best new set ${b}/${N}`:""}</span></div>
+       ${statusOf(t)}<div class="acts">${acts}</div></div>`;}).join("")}</div>
+   <div class="stack" style="gap:8px">
+    <p class="muted" style="font-size:.85rem">Progress is saved only in this browser on this device. Nothing is sent anywhere, and no names are collected.</p>
+    <div class="row" id="resetrow"><button class="btn small" id="reset">Start over</button></div>
+   </div>
+  </div>`;
+  app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>startDiag(b.dataset.d));
+  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(b.dataset.l));
+  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>startPractice(b.dataset.p));
+  document.getElementById("reset").onclick=()=>{
+    document.getElementById("resetrow").innerHTML=`<span>Erase all progress on this device?</span><button class="btn small" id="yes">Yes, start over</button><button class="btn small" id="no">Cancel</button>`;
+    document.getElementById("yes").onclick=()=>{S={diag:{},best:{},seen:{},cleared:{},qseen:{}};save();home();};
+    document.getElementById("no").onclick=home;
+  };
+  toTop();
+}
+
+/* ---------- quizzes ---------- */
+function startDiag(id){
+  const t=topic(id);
+  quiz={mode:"diag",topic:id,items:t.diag.map((q,i)=>makeItem(t,q,id+"d"+i)),ans:Array(N).fill(null),i:0};renderQ();
+}
+function startPractice(id){
+  const t=topic(id);
+  const pool=t.pool.map((q,i)=>({q,key:id+"p"+i,seen:S.qseen[id+"p"+i]||0,r:Math.random()}));
+  pool.sort((a,b)=>a.seen-b.seen||a.r-b.r);
+  const pick=shuffle(pool.slice(0,N));
+  quiz={mode:"practice",topic:id,items:pick.map(p=>makeItem(t,p.q,p.key)),ans:Array(N).fill(null),i:0};renderQ();
+}
+function answered(it,a){return it.type==="num"?(a&&validNum(a.v)&&a.u):a!==null;}
+
+function renderQ(){
+  const it=quiz.items[quiz.i],n=quiz.items.length,t=topic(it.topic),last=quiz.i===n-1,a=quiz.ans[quiz.i];
+  let body;
+  if(it.type==="num"){
+    const v=a?a.v:"",u=a?a.u:"";
+    body=`<div class="numrow"><label class="fld"><span>Answer (number only, correct sig figs)</span><input id="numv" inputmode="decimal" autocomplete="off" value="${v}"></label>
+     <label class="fld"><span>Unit</span><select id="numu"><option value="">Choose…</option>${it.units.map(x=>`<option${x===u?" selected":""}>${x}</option>`).join("")}</select></label></div>`;
+  } else {
+    body=`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" id="opt${k}" aria-pressed="${a===k}"><span class="l">${"abcd"[k]}</span><span>${o}</span></button>`).join("")}</div>`;
+  }
+  app.innerHTML=`<div class="stack">
+   <div class="stack" style="gap:8px">
+    <div class="qmeta"><span>${quiz.mode==="diag"?"Check-up":"New questions"} · ${t.name}</span><span>${quiz.i+1} of ${n}</span></div>
+    <div class="bar"><i style="width:${quiz.i/n*100}%"></i></div>
+   </div>
+   <div class="panel stack">${it.t?table(it.t):""}
+    <p class="qtext">${it.q}</p>${it.g?graph(it.g):""}${body}
+    <div class="row" style="justify-content:space-between">
+     <button class="btn" id="back" ${quiz.i===0?"disabled":""}>Back</button>
+     <button class="btn primary" id="next" ${answered(it,a)?"":"disabled"}>${last?"Finish":"Next"}</button>
+    </div>
+   </div>
+   <button class="btn small" id="quit" style="align-self:flex-start">Quit to topics</button>
+  </div>`;
+  const next=document.getElementById("next");
+  if(it.type==="num"){
+    const iv=document.getElementById("numv"),us=document.getElementById("numu");
+    const upd=()=>{quiz.ans[quiz.i]={v:iv.value,u:us.value};next.disabled=!answered(it,quiz.ans[quiz.i]);};
+    iv.oninput=upd;us.onchange=upd;
+  } else it.opts.forEach((_,k)=>document.getElementById("opt"+k).onclick=()=>{quiz.ans[quiz.i]=k;renderQ();document.getElementById("next").focus();});
+  document.getElementById("back").onclick=()=>{quiz.i--;renderQ();};
+  next.onclick=()=>{if(last) finish(); else {quiz.i++;renderQ();}};
+  document.getElementById("quit").onclick=()=>{quiz=null;home();};
+  toTop();
+}
+
+function finish(){
+  const id=quiz.topic,right=quiz.items.filter((it,k)=>grade(it,quiz.ans[k]).ok).length;
+  if(quiz.mode==="diag"){S.diag[id]=right;if(right>=PASS)S.cleared[id]=true;save();diagResult(right);}
+  else{
+    quiz.items.forEach(it=>S.qseen[it.key]=(S.qseen[it.key]||0)+1);
+    if(S.best[id]==null||right>S.best[id])S.best[id]=right;
+    if(right>=PASS)S.cleared[id]=true;save();review(right);
+  }
+}
+
+function diagResult(right){
+  const t=topic(quiz.topic),pass=right>=PASS,id=quiz.topic;quiz=null;
+  app.innerHTML=`<div class="stack">
+   <div class="stack" style="gap:8px"><span class="eyebrow">${t.name} · Check-up</span><h2><span class="big">${right}/${N}</span></h2></div>
+   <div class="panel stack">${pass?`<p><b>Topic cleared.</b> You know this one. Move on to the next topic, or review the lesson if you want a refresher.</p>`
+     :`<p><b>Not cleared yet.</b> You need ${PASS} of ${N}. Read the lesson for this topic, then try a new set of questions. You'll see which ones you missed after each new set.</p>`}
+    <div class="row">${pass?`<button class="btn primary" id="home">Back to topics</button><button class="btn" id="les">Review lesson</button>`
+     :`<button class="btn primary" id="les">Open lesson</button><button class="btn" id="home">Back to topics</button>`}</div></div></div>`;
+  document.getElementById("les").onclick=()=>lesson(id);
+  document.getElementById("home").onclick=home;toTop();
+}
+
+function lesson(id){
+  const t=topic(id);S.seen[id]=true;save();
+  app.innerHTML=`<div class="stack">
+   <div class="stack" style="gap:8px"><span class="eyebrow">Lesson</span><h2>${t.name}</h2>
+    <p class="muted">Read every card and try the questions inside them. Then test yourself on a new set.</p></div>
+   ${t.lesson.map(c=>`<div class="card"><h3>${c.h}</h3>${c.b}${c.ex?`<div class="ex"><span class="t">Example</span>${c.ex}</div>`:""}
+     ${c.try?`<details class="try"><summary><span class="t">Try it</span>${c.try[0]}</summary><p>${c.try[1]}</p></details>`:""}</div>`).join("")}
+   <div class="row"><button class="btn primary" id="prac">Try ${N} new questions</button><button class="btn" id="back">Back to topics</button></div>
+  </div>`;
+  document.getElementById("prac").onclick=()=>startPractice(id);
+  document.getElementById("back").onclick=home;toTop();
+}
+
+function missLine(it,a){
+  if(it.type==="num"){
+    const g=grade(it,a);let note="";
+    if(g.valOk&&!g.sfOk) note=`Right value, but it needs ${it.sf} sig figs.`;
+    else if(g.valOk&&g.sfOk&&!g.uOk) note="Right number, wrong unit.";
+    return `You answered: ${a.v} ${a.u}<br>Correct: <b>${fmt(it)} ${it.u}</b>${note?`<br><span class="warnt">${note}</span>`:""}`;
+  }
+  return `You chose: ${it.opts[a]}<br>Correct: <b>${it.opts[it.correct]}</b>`;
+}
+function fmt(it){ // show the answer with its intended sig figs
+  const v=it.v,sf=it.sf;const digits=Math.floor(Math.log10(Math.abs(v)))+1;const dec=Math.max(0,sf-digits);
+  return Number(v).toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+
+function review(right){
+  const t=topic(quiz.topic),id=quiz.topic,pass=right>=PASS;
+  const missed=quiz.items.map((it,k)=>({it,a:quiz.ans[k]})).filter(x=>!grade(x.it,x.a).ok);
+  app.innerHTML=`<div class="stack">
+   <div class="stack" style="gap:8px"><span class="eyebrow">${t.name} · New questions</span><h2><span class="big">${right}/${N}</span></h2>
+    <p>${pass?`<b>Topic cleared.</b>`:`You need ${PASS} of ${N} to clear this topic. Look over what you missed, then try another set.`}</p></div>
+   ${missed.length?`<div class="panel stack"><h3>What to look at again</h3>${missed.map(({it,a})=>`<div class="miss">
+      ${it.t?table(it.t):""}
+      <p>${it.q}</p>${it.g?graph(it.g):""}<p class="ans">${missLine(it,a)}</p><p class="ans muted">${it.why}</p></div>`).join("")}</div>`
+     :`<div class="panel"><p><b>All ${N} right.</b></p></div>`}
+   <div class="row">${pass?`<button class="btn primary" id="home">Back to topics</button><button class="btn" id="again">More practice</button>`
+     :`<button class="btn primary" id="again">Try another set</button><button class="btn" id="les">Reread the lesson</button><button class="btn" id="home">Back to topics</button>`}</div>
+  </div>`;
+  quiz=null;
+  document.getElementById("again").onclick=()=>startPractice(id);
+  const l=document.getElementById("les");if(l)l.onclick=()=>lesson(id);
+  document.getElementById("home").onclick=home;toTop();
+}
+
+home();
+</script>
